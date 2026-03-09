@@ -1,0 +1,32 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: erdogan
+      POSTGRES_PASSWORD: sifre123
+      POSTGRES_DB: analiz_db
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://erdogan:sifre123@db:5432/analiz_db
+
+  n8n:
+    image: n8nio/n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+    # n8n verilerinin silinmemesi için bir klasör bağlayalım
+    volumes:
+      - n8n_data:/home/node/.local/share/n8n
+
+volumes:
+  n8n_data:
